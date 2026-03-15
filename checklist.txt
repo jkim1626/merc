@@ -1,0 +1,118 @@
+FRONTEND
+
+[ ] 1. Scaffold the Next.js app shell with TypeScript, Tailwind CSS, shadcn/ui, and Recharts.
+[ ] 2. Create the core layout: top nav, page container, shared header, window/asOf filter controls, and global loading/error/empty states.
+[ ] 3. Define shared frontend types that mirror backend contracts exactly for overview, people, topics, bottlenecks, and insight detail payloads.
+[ ] 4. Add a mock data layer using the exact same response shapes that the real APIs will return.
+[ ] 5. Build the Overview page first at `/` with:
+[ ]    - KPI cards for volume, delta vs prior window, cross-group rate, and attention count
+[ ]    - volume trend chart
+[ ]    - top alerts / flagged insights
+[ ]    - rising topics preview
+[ ]    - top active people preview
+[ ] 6. Build the People page at `/people` with ranked sections for:
+[ ]    - most central people
+[ ]    - bridge people across groups
+[ ]    - overloaded people
+[ ]    - top communication pairs / concentration cards
+[ ] 7. Build the Topics page at `/topics` with:
+[ ]    - top themes
+[ ]    - rising themes
+[ ]    - topic trend chart(s)
+[ ]    - people driving each topic
+[ ]    - representative evidence email snippets
+[ ] 8. Build the Bottlenecks page at `/bottlenecks` with:
+[ ]    - ranked bottleneck cards
+[ ]    - severity / score display
+[ ]    - type tags (slow chain, escalation, exec/legal/finance involvement, overload)
+[ ]    - supporting evidence preview
+[ ] 9. Build the drill-down page at `/insights/[id]` showing:
+[ ]    - insight summary and why it was flagged
+[ ]    - key metrics / timeline
+[ ]    - involved people / entities
+[ ]    - supporting evidence emails
+[ ]    - related insight links where available
+[ ] 10. Wire all overview cards and list items so every surfaced insight links to `/insights/[id]`.
+[ ] 11. Replace mock fetches with real API integration in this order:
+[ ]    - `/api/overview`
+[ ]    - `/api/people`
+[ ]    - `/api/bottlenecks`
+[ ]    - `/api/topics`
+[ ]    - `/api/insight/[id]`
+[ ] 12. Verify contract compatibility continuously: no frontend-only business logic, no shape drift, no hardcoded fallback fields.
+[ ] 13. Polish for executive readability:
+[ ]    - clear hierarchy above the fold
+[ ]    - concise labels
+[ ]    - obvious "what deserves attention" framing
+[ ]    - responsive layout for desktop and laptop demo sizes
+[ ] 14. Final frontend QA:
+[ ]    - loading/error/empty states on every page
+[ ]    - filters propagate correctly
+[ ]    - charts render stable data
+[ ]    - all drill-down links work
+[ ]    - app feels like a CEO dashboard, not a chat or inbox
+
+BACKEND
+
+[ ] 1. Set up the backend foundation in Next.js route handlers with environment-based Turbopuffer configuration and a clean client/access layer.
+[ ] 2. Create shared backend types/contracts for:
+[ ]    - overview response
+[ ]    - people response
+[ ]    - topics response
+[ ]    - bottlenecks response
+[ ]    - insight detail response
+[ ]    - common meta / evidence / insight summary shapes
+[ ] 3. Implement date/window utilities so every route consistently supports `window` and optional `asOf`.
+[ ] 4. Implement retrieval helpers against the `enron-emails` namespace with metadata normalization for:
+[ ]    - `from`
+[ ]    - `to`
+[ ]    - `cc`
+[ ]    - `subject`
+[ ]    - `date`
+[ ]    - `body`
+[ ]    - `user`
+[ ]    - `folder`
+[ ]    - `message_id`
+[ ] 5. Build aggregation utilities for sender, recipient, cc, subject patterns, date histograms, and entity co-occurrence.
+[ ] 6. Implement explainable heuristics for Overview:
+[ ]    - total email volume
+[ ]    - delta vs prior window
+[ ]    - cross-group communication rate
+[ ]    - top active people / groups
+[ ]    - top risk or anomaly signals
+[ ] 7. Implement explainable heuristics for People / Power Centers:
+[ ]    - centrality score
+[ ]    - bridge score across inferred groups
+[ ]    - overload score
+[ ]    - communication concentration metrics
+[ ] 8. Implement explainable heuristics for Topics / Trends:
+[ ]    - topic bucketing from subject/body patterns and/or light semantic grouping
+[ ]    - trend delta vs previous window
+[ ]    - drivers by person/group
+[ ]    - representative evidence email selection
+[ ] 9. Implement explainable heuristics for Bottlenecks / Friction:
+[ ]    - slow reply chain signals
+[ ]    - escalation / urgency keyword signals
+[ ]    - executive/legal/finance-heavy involvement
+[ ]    - overloaded node contribution
+[ ] 10. Create canonical insight generation so each flagged item has:
+[ ]    - stable `id`
+[ ]    - title / summary
+[ ]    - score / severity
+[ ]    - why-it-was-flagged bullets
+[ ]    - metrics / timeline
+[ ]    - supporting evidence emails
+[ ] 11. Implement routes in this order:
+[ ]    - `GET /api/overview?window=7d`
+[ ]    - `GET /api/people?window=7d`
+[ ]    - `GET /api/bottlenecks?window=7d`
+[ ]    - `GET /api/topics?window=7d`
+[ ]    - `GET /api/insight/[id]`
+[ ] 12. Add mock fallback mode so incomplete analytics can still return valid contract-shaped payloads for frontend integration.
+[ ] 13. Validate that every top-level route returns frontend-ready JSON with no extra transformation required in the UI.
+[ ] 14. Final backend QA:
+[ ]    - route names and params match the agreed contract
+[ ]    - all responses include `meta`
+[ ]    - every surfaced insight includes evidence
+[ ]    - mock and real payloads are shape-compatible
+[ ]    - heuristics stay simple, explainable, and CEO-relevant
