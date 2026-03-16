@@ -1,0 +1,292 @@
+NEW HOMEPAGE / EXECUTIVE BRIEF
+
+Purpose
+- Add a new top-priority page without replacing the current checklist flow yet.
+- This page should become the primary differentiated experience for Enron Pulse.
+- It should be extremely simple for a CEO to use:
+  - Company Health
+  - What Changed
+  - Recommended Actions
+- Each section should contain concise, evidence-backed bullet points.
+- The CEO should not need to analyze charts on this page. The page should give conclusions first and let the user click into evidence second.
+
+Route And Positioning
+- Build this as a new additive page at `/brief`.
+- Add `Brief` as the first nav item.
+- Keep the current `/` overview and other tabs intact for now.
+- Treat `/brief` as the current product focus and likely future homepage replacement.
+
+Core UX Requirements
+- Above the fold should contain:
+  - page title
+  - window / asOf controls
+  - the three sections in clear order
+- Each section should render 3 to 5 bullet items max.
+- Each bullet item should be a conclusion, not a raw metric label.
+- Each bullet item should be clickable and route to an insight detail page or evidence page.
+- No large charts on `/brief`.
+- Use badges and small metric chips sparingly to support the bullet, not dominate it.
+
+Section Definitions
+
+1. Company Health
+- Goal: summarize the current operating state of the organization.
+- Example themes:
+  - decision concentration is rising
+  - coordination strain is increasing
+  - cross-functional traffic is improving or deteriorating
+  - one function is overloaded
+  - one topic is consuming disproportionate leadership attention
+- Each bullet should answer:
+  - what is happening
+  - why it matters
+  - what evidence supports it
+
+2. What Changed
+- Goal: compare the current window against the prior equivalent window.
+- Example themes:
+  - a topic rose unusually fast
+  - one bottleneck worsened
+  - one leader became more central
+  - a topic spread into more groups
+  - escalation volume changed materially
+- Each bullet should answer:
+  - what changed
+  - compared to what
+  - why the change matters now
+
+3. Recommended Actions
+- Goal: propose practical executive actions based on the structured signals.
+- This is the only section that should use an LLM to turn structured signals into concise business recommendations.
+- Keep this crisp and operational, not generic management advice.
+- Each action should include:
+  - short title
+  - recommendation summary
+  - why now
+  - likely owner(s) if inferable
+  - linked evidence / linked insights
+- Optional if time permits:
+  - `timeHorizon`: short / medium / long
+  - `projectedLatency`
+  - `escalationPath`
+
+Data Contract
+- Add a new shared response shape for `GET /api/brief`.
+- Use the existing shared meta conventions.
+
+Suggested shape:
+
+type BriefBullet = {
+  id: string;
+  title: string;
+  summary: string;
+  severity: "low" | "medium" | "high" | "critical";
+  why: string[];
+  metricChips: Array<{ label: string; value: string }>;
+  linkedInsightIds: string[];
+  primaryEvidenceEmailIds: string[];
+};
+
+type RecommendedAction = {
+  id: string;
+  title: string;
+  summary: string;
+  severity: "low" | "medium" | "high" | "critical";
+  whyNow: string[];
+  owners: string[];
+  timeHorizon?: "short" | "medium" | "long";
+  projectedLatency?: string;
+  escalationPath?: string[];
+  linkedInsightIds: string[];
+  primaryEvidenceEmailIds: string[];
+};
+
+type BriefResponse = {
+  meta: {
+    window: "24h" | "7d" | "30d" | "90d";
+    asOf: string;
+    generatedAt: string;
+    dataSource: "mock" | "live";
+  };
+  companyHealth: BriefBullet[];
+  whatChanged: BriefBullet[];
+  recommendedActions: RecommendedAction[];
+};
+
+Backend Implementation Steps
+
+1. Add new shared types
+- Extend the shared types file with `BriefBullet`, `RecommendedAction`, and `BriefResponse`.
+- Do not break existing contracts.
+
+2. Add mock brief data first
+- Create a mock `BriefResponse` in the mock layer.
+- This should let the frontend build immediately.
+- Make the bullets sharp and CEO-readable.
+
+3. Add new API route
+- Create `GET /api/brief?window=7d&asOf=YYYY-MM-DD`.
+- Route should support the same `window` and `asOf` semantics as the rest of the app.
+- For now, allow mock fallback if live logic is incomplete.
+
+4. Create structured candidate signals
+- Do not ask the LLM to infer directly from arbitrary raw emails.
+- First derive structured signals from heuristics and aggregations.
+- Build a small ranked list of candidate signals from:
+  - overview metrics
+  - people centrality and overload
+  - topic growth / diffusion
+  - bottlenecks / escalation
+  - decision latency or response drag if available
+  - cross-group communication changes
+- Each candidate signal should already contain:
+  - title
+  - summary
+  - severity / score
+  - why bullets
+  - linked insight ids
+  - supporting evidence emails
+
+5. Add an OpenAI synthesis layer for Recommended Actions
+- Use the existing API key available separately to the implementation agent via environment variable.
+- Do not hardcode secrets in the repo.
+- Use environment variables such as:
+  - `OPENAI_API_KEY`
+  - `OPENAI_MODEL`
+- If the project does not yet include the OpenAI SDK, add it as part of backend implementation.
+- The LLM should only synthesize actions from structured signals, not invent new underlying facts.
+
+6. Recommended OpenAI flow
+- Input to the model:
+  - top company health bullets
+  - top change bullets
+  - top bottlenecks
+  - top people concentration risks
+  - top rising topics
+  - representative evidence snippets
+- Ask the model to produce 3 to 5 recommended actions max.
+- Require strict JSON output matching `RecommendedAction[]`.
+- Keep tone direct, concise, and executive.
+- Ban generic advice like "improve communication" unless tied to a specific signal.
+
+7. Suggested LLM prompt design
+- System instruction:
+  - You are generating executive operating recommendations for the CEO of Enron.
+  - Use only the provided structured signals and evidence.
+  - Do not invent facts.
+  - Prefer specific, actionable, organization-level recommendations.
+  - Keep each action concise and high signal.
+- User payload:
+  - JSON blob containing the ranked signals, evidence, and current window metadata.
+- Output requirements:
+  - valid JSON only
+  - 3 to 5 items
+  - each item must reference the provided signal ids / insight ids
+  - optional `timeHorizon`, `projectedLatency`, and `escalationPath` only when the input supports them
+
+8. Fallback behavior
+- If the OpenAI call fails, times out, or is unavailable:
+  - return deterministic heuristic-based recommended actions from the top candidate signals
+  - keep the same response shape
+- The frontend should not break if the LLM path is unavailable.
+
+Frontend Implementation Steps
+
+1. Add the new route
+- Create `app/(dashboard)/brief/page.tsx`.
+- Keep the existing dashboard shell.
+
+2. Add navigation
+- Add a `Brief` item as the first nav item.
+- Preserve `window` and `asOf` params when moving in and out of `/brief`.
+
+3. Create the page structure
+- Title: concise, executive, obvious.
+- Subtitle: one sentence max explaining this is the fastest way to understand the company this morning.
+- Keep the three sections stacked vertically in this order:
+  - Company Health
+  - What Changed
+  - Recommended Actions
+
+4. Build bullet-based section components
+- Each section should be a card or panel with:
+  - section title
+  - short helper copy
+  - list of bullet items
+- Each bullet item should show:
+  - title
+  - one-sentence summary
+  - 1 to 2 supporting why bullets
+  - compact metric chips if useful
+  - link to related insight
+
+5. Recommended Actions UI
+- Make this the most visually important section.
+- Each item should feel like a real executive action, not a generic suggestion.
+- If `timeHorizon` exists, show it as a small badge.
+- If `projectedLatency` or `escalationPath` exist, show them as light supporting metadata, not the main content.
+
+6. Preserve evidence explainability
+- Every bullet must link to an insight detail page.
+- If multiple linked insight ids exist, link to the highest-priority one and optionally show a count for the rest.
+
+7. Keep the page simple
+- No hero chart.
+- No dense tables.
+- No more than 15 total bullets across the page.
+- The page should read like an executive brief, not an analyst dashboard.
+
+Exact Files To Create Or Update
+
+Frontend
+- `app/(dashboard)/brief/page.tsx`
+- `components/dashboard/brief-section.tsx`
+- `components/dashboard/brief-bullet-card.tsx`
+- `components/dashboard/recommended-action-card.tsx`
+- `components/dashboard/site-nav.tsx`
+- `lib/api.ts`
+- `lib/types.ts`
+- `lib/mocks/index.ts`
+
+Backend
+- `app/api/brief/route.ts`
+- `lib/types.ts`
+- `lib/mocks/index.ts`
+- `lib/openai.ts`
+- `lib/brief/signals.ts`
+- `lib/brief/recommendations.ts`
+
+Implementation Order
+
+1. Add shared types.
+2. Add mock response for `BriefResponse`.
+3. Build `/brief` UI against mocks.
+4. Add `GET /api/brief`.
+5. Add structured signal generation.
+6. Add OpenAI synthesis for recommended actions.
+7. Add backend fallback behavior.
+8. Switch `/brief` from mock to real API.
+9. QA for parameter preservation, broken links, and evidence coverage.
+
+Acceptance Criteria
+- `/brief` exists and is the first nav item.
+- The page is understandable in under 10 seconds.
+- The page contains exactly the three sections:
+  - Company Health
+  - What Changed
+  - Recommended Actions
+- Each section contains evidence-backed bullets.
+- Every bullet links to evidence or an insight detail.
+- Recommended Actions are generated from structured signals, not freeform LLM invention.
+- The page still works if the LLM call fails.
+
+Out Of Scope For This Pass
+- Replacing `/` as the homepage
+- Redesigning the metrics pages
+- Full action-plan generation with long multi-step plans
+- Large network visualizations on this page
+- Heavy offline modeling
+
+Notes
+- The instructions available in this repo mention that the Turbopuffer key is provided separately to the implementation agent. No literal secret is stored in this file.
+- Follow the same pattern for OpenAI access: use environment variables and do not hardcode API keys.

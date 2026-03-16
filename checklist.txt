@@ -1,38 +1,38 @@
 FRONTEND
 
-[ ] 1. Scaffold the Next.js app shell with TypeScript, Tailwind CSS, shadcn/ui, and Recharts.
-[ ] 2. Create the core layout: top nav, page container, shared header, window/asOf filter controls, and global loading/error/empty states.
-[ ] 3. Define shared frontend types that mirror backend contracts exactly for overview, people, topics, bottlenecks, and insight detail payloads.
-[ ] 4. Add a mock data layer using the exact same response shapes that the real APIs will return.
-[ ] 5. Build the Overview page first at `/` with:
+[x] 1. Scaffold the Next.js app shell with TypeScript, Tailwind CSS, shadcn/ui, and Recharts.
+[x] 2. Create the core layout: top nav, page container, shared header, window/asOf filter controls, and global loading/error/empty states.
+[x] 3. Define shared frontend types that mirror backend contracts exactly for overview, people, topics, bottlenecks, and insight detail payloads.
+[x] 4. Add a mock data layer using the exact same response shapes that the real APIs will return.
+[x] 5. Build the Overview page first at `/` with:
 [ ]    - KPI cards for volume, delta vs prior window, cross-group rate, and attention count
 [ ]    - volume trend chart
 [ ]    - top alerts / flagged insights
 [ ]    - rising topics preview
 [ ]    - top active people preview
-[ ] 6. Build the People page at `/people` with ranked sections for:
+[x] 6. Build the People page at `/people` with ranked sections for:
 [ ]    - most central people
 [ ]    - bridge people across groups
 [ ]    - overloaded people
 [ ]    - top communication pairs / concentration cards
-[ ] 7. Build the Topics page at `/topics` with:
+[x] 7. Build the Topics page at `/topics` with:
 [ ]    - top themes
 [ ]    - rising themes
 [ ]    - topic trend chart(s)
 [ ]    - people driving each topic
 [ ]    - representative evidence email snippets
-[ ] 8. Build the Bottlenecks page at `/bottlenecks` with:
+[x] 8. Build the Bottlenecks page at `/bottlenecks` with:
 [ ]    - ranked bottleneck cards
 [ ]    - severity / score display
 [ ]    - type tags (slow chain, escalation, exec/legal/finance involvement, overload)
 [ ]    - supporting evidence preview
-[ ] 9. Build the drill-down page at `/insights/[id]` showing:
+[x] 9. Build the drill-down page at `/insights/[id]` showing:
 [ ]    - insight summary and why it was flagged
 [ ]    - key metrics / timeline
 [ ]    - involved people / entities
 [ ]    - supporting evidence emails
 [ ]    - related insight links where available
-[ ] 10. Wire all overview cards and list items so every surfaced insight links to `/insights/[id]`.
+[x] 10. Wire all overview cards and list items so every surfaced insight links to `/insights/[id]`.
 [ ] 11. Replace mock fetches with real API integration in this order:
 [ ]    - `/api/overview`
 [ ]    - `/api/people`
